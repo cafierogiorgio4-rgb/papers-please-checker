@@ -47,3 +47,7 @@ Se si chiude da solo, l'errore è in `errori.log`.
 ## Nota
 
 Progetto amatoriale, non affiliato a Lucas Pope o 3909 LLC. Non contiene file del gioco.
+
+## Licenza
+
+[MIT](LICENSE)
