@@ -1,53 +1,79 @@
-# Papers, Please – Controllo documenti
+# Papers, Please document checker
 
-Una finestrella per Windows che legge i documenti sul banco di *Papers, Please* e segnala le discrepanze.
-Guarda solo lo schermo: non modifica il gioco, i salvataggi o la memoria.
+A small always-on-top window for *Papers, Please* (Windows) that reads the documents on your desk
+and points out what does not match.
 
-*Unofficial screen-reading helper for the Italian version of Papers, Please (Windows).*
+It only looks at the game window. It does not click, change the game, touch your saves, or go online.
 
-## Cosa serve
+## Verdicts
 
-- Windows 10 o 11
-- Papers, Please su Steam, **in italiano** e **in finestra** (a schermo intero la finestrella resta nascosta)
-- [Python 3.12](https://www.python.org/downloads/) a 64 bit (con le versioni più nuove la libreria OCR non si installa)
+| Verdict | Meaning |
+| --- | --- |
+| **DENY** | It read a discrepancy. The reason is listed. |
+| **CHECK** | Something is covered, unclear or not read yet. Look at the listed item. |
+| **LOOKS OK** | Every field it checks was read and matches. **This is not a guarantee**, see the limits below. |
 
-## Installazione
+## What it checks
 
-1. Su questa pagina premi **Code → Download ZIP** ed estrai la cartella in un percorso corto (per esempio `C:\Giochi\`): se è troppo lungo Windows dà errore.
-2. Apri `installa.bat` e aspetta la fine (serve internet, solo la prima volta).
-3. Apri il gioco, poi `avvia.bat`.
+- Expiration dates against today's date
+- Issuing city against the passport's country
+- Name, passport number, date of birth and nationality against the passport
+- Printed weight against the scale
+- Work pass missing or ending early when the purpose is work (warning)
+- Date on the entry ticket, district on the ID card
 
-## I verdetti
+## What it does not check
 
-| Verdetto | Significato |
-|---|---|
-| **NEGA** | Ha trovato almeno una discrepanza |
-| **CONTROLLA** | Una lettura è incerta o manca qualcosa: guarda tu |
-| **APPROVA** | Nessun problema in ciò che ha letto. Non è una garanzia |
+- **The rules of the day** in the bulletin: banned countries, required papers, wanted criminals
+- Seals, stamps, photos, sex, height, description, fingerprints
+- Vaccination dates and the country list on diplomatic papers
+- Anything the entrant says
 
-Controlla: scadenze, città di emissione, nome e numero di passaporto fra i documenti, peso sulla bilancia.
+## Install
 
-## Limiti
+1. Install [Python](https://www.python.org/downloads/) 3.10 or newer.
+2. On this page choose **Code > Download ZIP** and extract it to a short path such as `C:\Games\`.
+   Very long paths can make the installation fail.
+3. Open `install.bat` once.
 
-- **Non** controlla le regole del giorno, i sigilli, i timbri, le foto e il sesso.
-- L'OCR confonde lettere simili (K/H/N/M, V/U/P...), che nel confronto dei nomi sono trattate come uguali: un nome falso che cambia solo quelle può sfuggire.
-- Carta d'identità, vaccinazione, asilo e documenti diplomatici non sono mai stati provati.
-- Provato su un solo PC, a 1920x1080. Tieni i documenti separati sul banco.
-- All'inizio è più lento: ricorda le scritte già viste in `textcache.json`, sul tuo PC.
+## Use
 
-Se si chiude da solo, l'errore è in `errori.log`.
+1. Start the game **in a window** (or borderless). In exclusive full screen Windows hides other windows.
+2. Open `start.bat`.
+3. Put the papers on the desk. They may overlap: what has been read is remembered until the next entrant.
 
-## File
+Tick **Pause** to stop reading. Errors are written to `errors.log` in the program's folder.
 
-- `helper.py`: la finestrella
-- `reader.py`: lettura e controlli
-- `ppcore.py`: cattura della finestra e caratteri
-- `font.json`, `font_build.py`: forme delle lettere e script per impararle da schermate proprie
+## Tested so far
 
-## Nota
+- Passports of Kolechia and the United Federation, and entry permits, were read correctly in real
+  screenshots of the Steam version in Italian, on Windows 10 at 1920x1080.
+- All sixteen document types, in every language pack of the game, were tested only with **generated**
+  images: the game's blank documents with text drawn on them.
+- Languages that do not use the Latin alphabet may show **CHECK** often, because their letters are unknown.
 
-Progetto amatoriale, non affiliato a Lucas Pope o 3909 LLC. Non contiene file del gioco.
+If something is read wrong, please open an issue with a screenshot of the game window.
 
-## Licenza
+## How it works
 
-[MIT](LICENSE)
+The game always draws the same blank documents and the same pixel font. The program loads the blank
+documents from *your* installed copy, finds them on the desk by comparing exact pixels, and reads whatever
+differs from the blank paper. There is no OCR and no guessing: if anything else lies on a field, the field
+counts as covered. One reading takes less than a tenth of a second.
+
+| File | Purpose |
+| --- | --- |
+| `main.py` | Window and background loop |
+| `capture.py` | Finds the game window and takes the pictures |
+| `gamedata.py` | Loads blank documents and place names from the installed game |
+| `layout.py` | Position of every field |
+| `reader.py` | Finds documents and reads their text |
+| `checks.py` | Inspection rules and memory of the current entrant |
+
+Run the tests with `python -m unittest discover -s tests`. The tests that need the game are skipped if it
+is not installed. `tools/find_patches.py` rebuilds `patches.json` after a game update.
+
+## License
+
+[MIT](LICENSE). This is an unofficial fan project, not affiliated with 3909 LLC. It contains no files from
+the game; you need your own copy.

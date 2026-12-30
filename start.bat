@@ -1,8 +1,8 @@
 @echo off
 cd /d "%~dp0"
 if not exist ".venv\Scripts\pythonw.exe" (
-  echo Prima apri installa.bat
+  echo Run install.bat first.
   pause
   exit /b 1
 )
-start "" ".venv\Scripts\pythonw.exe" helper.py
+start "" ".venv\Scripts\pythonw.exe" main.py
