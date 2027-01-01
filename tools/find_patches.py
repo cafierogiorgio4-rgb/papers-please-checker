@@ -1,7 +1,7 @@
 """Developer tool: rebuild patches.json from the installed game.
 
-Picks small squares of each blank document that look the same in every language,
-appear only once on that document, and appear on no other document.
+Picks small squares of each blank paper that look the same in every language, appear
+only once on that paper, and appear on no other paper (other rulebook pages included).
 """
 import io
 import json
@@ -15,12 +15,13 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from gamedata import LOC, encode, find_install     # noqa: E402
-from layout import DOCUMENTS                       # noqa: E402
+from layout import ACCESS_LIST, DOCUMENTS          # noqa: E402
 
 SIZE, LIMIT, SPACING = 8, 40, 6
 PHOTOS = {'Antegria': (83, 88, 40, 48), 'Arstotzka': (8, 98, 40, 48), 'Impor': (9, 96, 40, 48),
           'Kolechia': (8, 107, 40, 48), 'Obristan': (84, 107, 40, 48), 'Republia': (85, 96, 40, 48),
-          'UnitedFed': (8, 106, 40, 48), 'id_card': (8, 23, 32, 40), 'asylum': (10, 50, 60, 72)}
+          'UnitedFed': (8, 106, 40, 48), 'id_card': (8, 23, 32, 40), 'asylum': (10, 50, 60, 72),
+          'diplomatic': (ACCESS_LIST[0], ACCESS_LIST[2], 121, 31), 'cobrastan': (0, 0, 130, 86)}
 
 
 def occurrences(image, patch):
@@ -43,13 +44,14 @@ def main():
             a = np.array(Image.open(io.BytesIO(z.read('/papers/%s.png' % image))).convert('RGBA'))
             return encode(a), a[..., 3]
         base, alpha = load(english)
-        same = (alpha == 255) & (base != 0)
+        same = (alpha == 255) & (base != 0) & (base != 0xFF0000)
         for z in packs:
             try:
                 other = load(z)[0]
             except KeyError:
                 continue
-            if other.shape == base.shape:
+            # a pack that redraws the whole paper (Brazilian Cobrastan) would leave nothing in common
+            if other.shape == base.shape and (other != base).mean() < 0.5:
                 same &= other == base
         for x0, x1, y in fields.values():
             if kind != 'id_card':               # too small a card: its emblem is behind the fields
@@ -60,6 +62,9 @@ def main():
             x, y, w, h = PHOTOS[kind]
             same[y:y + h, x:x + w] = False
         blank[kind], static[kind] = base, same
+    others = list(blank.values()) + [
+        encode(np.array(Image.open(io.BytesIO(english.read(n))).convert('RGBA'))) for n in english.namelist()
+        if n.startswith('/papers/RulesInner') and n != '/papers/RulesInnerBasic.png']
     result = {}
     for kind, image in blank.items():
         options = []
@@ -76,11 +81,11 @@ def main():
                 continue
             patch = image[y:y + SIZE, x:x + SIZE]
             if occurrences(image, patch) == 1 and not any(
-                    occurrences(o, patch) for k, o in blank.items() if k != kind):
+                    occurrences(o, patch) for o in others if o is not image):
                 chosen.append((x, y))
         result[kind] = chosen
         print('%-14s %d patches' % (kind, len(chosen)))
-    with open(os.path.join(ROOT, 'patches.json'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(ROOT, 'patches.json'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('{\n' + ',\n'.join('"%s": %s' % (k, json.dumps(v)) for k, v in result.items()) + '\n}\n')
 
 

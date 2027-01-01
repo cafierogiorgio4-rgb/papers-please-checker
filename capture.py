@@ -26,6 +26,15 @@ kernel32.OpenProcess.restype = wintypes.HANDLE
 kernel32.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR,
                                                 ctypes.POINTER(wintypes.DWORD)]
 kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+kernel32.CreateMutexW.argtypes = [wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR]
+kernel32.CreateMutexW.restype = wintypes.HANDLE
+ERROR_ALREADY_EXISTS = 183
+
+
+def first_instance():
+    """False if the checker is already running. Windows frees the name when the program ends."""
+    return bool(kernel32.CreateMutexW(None, False, 'PapersPleaseDocumentChecker')) \
+        and ctypes.get_last_error() != ERROR_ALREADY_EXISTS
 
 
 def use_real_pixels():

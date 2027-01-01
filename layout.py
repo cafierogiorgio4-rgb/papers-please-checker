@@ -1,8 +1,8 @@
-"""Where every field sits on every document (English version), in the game's own pixels.
+"""Where every field sits on every paper (English version), in the game's own pixels.
 
-Coordinates are relative to the top-left corner of the document image that ships
-with the game. `y` is the text baseline. `x0`/`x1` bound the area that can only
-contain that field, so everything drawn there on top of the blank document is text.
+Coordinates are relative to the top-left corner of the paper's image that ships with
+the game. `y` is the text baseline. `x0`/`x1` bound the area that can only contain
+that field, so everything drawn there on top of the blank paper is text.
 """
 
 ISSUING_CITIES = {
@@ -64,19 +64,40 @@ DOCUMENTS = {
     'diplomatic': ('DiplomaticAuthInner', {
         'name': (44, 144, 96), 'number': (58, 144, 108)}),
     'vaccine': ('VaccineCertInner', {
-        'name': (16, 119, 56), 'number': (36, 122, 69)}),
+        'name': (16, 119, 56), 'number': (36, 122, 69),
+        'date1': (19, 58, 100), 'date2': (19, 58, 112), 'date3': (19, 58, 124),
+        'shot1': (63, 118, 100), 'shot2': (63, 118, 112), 'shot3': (63, 118, 124)}),
     'entry_ticket': ('EntryTicketInner', {'valid_on': (56, 130, 36)}),
+    'identity_record': ('IdentityRecordInner', {'name': (41, 168, 21), 'alias': (41, 168, 31)}),
+    'cobrastan': ('PezpertInner', {}),
+    # the rulebook page with the rules of the day: ten rules of up to two lines
+    'rules': ('RulesInnerBasic', {
+        'rule%d%s' % (i, line): (x - 1, x + 97, 31 + 24 * (i % 5) + down)
+        for i, x in enumerate([22] * 5 + [143] * 5) for line, down in (('a', 0), ('b', 9))}),
 }
+# fields without a position mark of their own: they move together with another field
+FOLLOWS = {'name2': 'name', 'date2': 'date1', 'date3': 'date1', 'shot2': 'shot1', 'shot3': 'shot1'}
+FOLLOWS.update({'rule%db' % i: 'rule%da' % i for i in range(10)})
+ACCESS_LIST = (20, 141, 149, 180)       # x0, x1, y0, y1 of the countries on a diplomatic authorization
+
+# Ministry seals: nine 35x35 drawings per sheet. The first two are the valid ones (round with
+# letters, square without); the others are the variations the game uses for forgeries.
+SEALS = {'entry_permit': 'EmblemsMOA', 'access_permit': 'EmblemsMOA', 'asylum': 'EmblemsMOA',
+         'work_pass': 'EmblemsMOL'}
+SEAL_SIZE, SEAL_COUNT, VALID_SEALS = 35, 9, {0, 1}
 
 TITLES = {
     'passport': 'passport', 'entry_permit': 'entry permit', 'work_pass': 'work pass',
     'id_supplement': 'ID supplement', 'id_card': 'ID card',
     'access_permit': 'access permit', 'asylum': 'grant of asylum',
     'diplomatic': 'diplomatic authorization', 'vaccine': 'vaccine certificate',
-    'entry_ticket': 'entry ticket',
+    'entry_ticket': 'entry ticket', 'identity_record': 'identity record',
+    'cobrastan': 'Cobrastan passport',
 }
 
 NATIVE_W, NATIVE_H = 570, 320          # the game's internal resolution
 DESK = (178, 103, 570, 320)            # x0, y0, x1, y1 of the desk
 BOOTH_DATE = (3, 312, 32, 317)
 BOOTH_WEIGHT = (152, 298, 174, 303)
+BOOTH = (0, 103, 178, 320)             # the booth, where speech bubbles appear
+BUBBLE, BUBBLE_TEXT = 0xEDE0D8, 0x34353F
